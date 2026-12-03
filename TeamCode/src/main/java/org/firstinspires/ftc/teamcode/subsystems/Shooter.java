@@ -60,6 +60,34 @@ public class Shooter {
         flywheel.setTargetVelocity(flywheelVelocity);
         hood.setAngle(hoodAngle + hoodOffset);
     }
+
+
+    public void setTargetsFLywheelOffset(Pose currentPose, Pose targetPose, double dyInches, double robotVeloX,
+                           double robotVeloY, double hoodOffset, double turretOffset, double flywheelOffset) {
+        double distance = currentPose.distance(targetPose);
+        double flywheelVelocity = ShooterUtil.getTargetFlywheelVelocity(distance);
+        double hoodAngle = ShooterUtil.getHoodTargetAngle(distance);
+
+        switch (mode) {
+            case NO_TURRET:
+                turret.home();
+                break;
+            case TURRET_ONLY:
+            case CAMERA_AIM:
+                turret.setTarget(currentPose, targetPose, turretOffset);
+                break;
+            case SOTM:
+                Pose aimingTarget = ShooterUtil.SOTM_Target(currentPose, targetPose, dyInches, robotVeloX, robotVeloY);
+                double aimingTargetDistance = currentPose.distance(aimingTarget);
+                flywheelVelocity = ShooterUtil.getTargetFlywheelVelocity(aimingTargetDistance);
+                hoodAngle = ShooterUtil.getHoodTargetAngle(aimingTargetDistance);
+                turret.setTarget(currentPose, aimingTarget, turretOffset);
+                break;
+        }
+
+        flywheel.setTargetVelocity(flywheelVelocity + flywheelOffset);
+        hood.setAngle(hoodAngle + hoodOffset);
+    }
     public void setManualTargets(double flywheelVelocity, double hoodAngle) {
         flywheel.setTargetVelocity(flywheelVelocity);
         hood.setAngle(hoodAngle);
@@ -93,10 +121,10 @@ public class Shooter {
 
         public static double MAX_VELOCITY = 1600.0;
         public static double BANG_BANG_THRESHOLD = 80;
-        public static double BANG_BANG_KF = 0.00058, BANG_BANG_KV = 0.003;
+        public static double BANG_BANG_KF = 0.00065, BANG_BANG_KV = 0.008;
 
         private static double VELOCITY_TOLERANCE = 20.0;
-        public static final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.002, 0.0, 0.0, 0.0006);
+        public static final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.015, 0.0, 0.0, 0.0006);
 
         public static double NOMINAL_VOLTAGE = 12.5;
         public static double VOLTAGE_FILTER_ALPHA = 0.3;

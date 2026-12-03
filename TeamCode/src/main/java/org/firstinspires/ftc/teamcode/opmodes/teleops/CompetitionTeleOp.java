@@ -35,6 +35,7 @@ public class CompetitionTeleOp extends OpMode {
 
     private Pose currentPose;
     private static final double TARGET_DY_INCHES = 49.0;
+    public static double shooterOffset = 0;
     public static double HOOD_OFFSET = 0, TURRET_OFFSET = 0;
     public static double CAMERA_TRIM_GAIN = 0.5, CAMERA_TRIM_DEADBAND = 0.2, CAMERA_TRIM_MAX = 15.0;
     private double cameraTrim = 0.0;
@@ -183,9 +184,9 @@ public class CompetitionTeleOp extends OpMode {
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) TURRET_OFFSET += 2.5;
 
         updateCameraTrim();
-        shooter.setTargets(currentPose, targetPose, TARGET_DY_INCHES,
+        shooter.setTargetsFLywheelOffset(currentPose, targetPose, TARGET_DY_INCHES,
                         follower.velocity().vx, follower.velocity().vy,
-                        HOOD_OFFSET, TURRET_OFFSET + cameraTrim);
+                        HOOD_OFFSET, TURRET_OFFSET + cameraTrim, shooterOffset);
 
         boolean feedPressed = player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2;
         if (!feedPressed) triggerReleased = true;
@@ -194,7 +195,7 @@ public class CompetitionTeleOp extends OpMode {
         } else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) {
             intake.outtake();
         } else {
-            intake.stop();
+            intake.stopUnblocking();
         }
     }
 
