@@ -24,33 +24,33 @@ import java.util.List;
 @Configurable
 @TeleOp(name = "COMPETITION TELEOP", group = "COMPETITION")
 public class CompetitionTeleOp extends OpMode {
-    private GlobalTelemetry tele;
-    private LockingMecanumDrive lMecDrive;
-    private Intake intake;
-    private Shooter shooter;
-    private Follower follower;
-    private GamepadEx player1;
-    private SwyftCamera camera;
-    private List<LynxModule> hubs;
+    protected GlobalTelemetry tele;
+    protected LockingMecanumDrive lMecDrive;
+    protected Intake intake;
+    protected Shooter shooter;
+    protected Follower follower;
+    protected GamepadEx player1;
+    protected SwyftCamera camera;
+    protected List<LynxModule> hubs;
 
-    private Pose currentPose;
-    private static final double TARGET_DY_INCHES = 49.0;
+    protected Pose currentPose;
+    protected static final double TARGET_DY_INCHES = 49.0;
     public static double HOOD_OFFSET = 0, TURRET_OFFSET = 0;
     public static double CAMERA_TRIM_GAIN = 0.5, CAMERA_TRIM_DEADBAND = 0.2, CAMERA_TRIM_MAX = 15.0;
-    private double cameraTrim = 0.0;
-    private Poses.Zone lastTrimZone = null;
+    protected double cameraTrim = 0.0;
+    protected Poses.Zone lastTrimZone = null;
     public int shooterModeIndex = 1;
-    private Pose targetPose;
-    private Poses.Zone currentZone;
-    private boolean poseAvailable;
-    private boolean triggerReleased;
-    private boolean rampDown = false;
-    private boolean driveAutoAlign = false;
-    private enum Mode {
+    protected Pose targetPose;
+    protected Poses.Zone currentZone;
+    protected boolean poseAvailable;
+    protected boolean triggerReleased;
+    protected boolean rampDown = false;
+    protected boolean driveAutoAlign = false;
+    protected enum Mode {
         INTAKING,
         SHOOTING
     }
-    private Mode mode = Mode.INTAKING;
+    protected Mode mode = Mode.INTAKING;
 
     @Override
     public void init() {
@@ -140,7 +140,7 @@ public class CompetitionTeleOp extends OpMode {
         updateTelemetry();
     }
 
-    private void handleDriving() {
+    protected void handleDriving() {
         if (player1.wasJustPressed(GamepadKeys.Button.TRIANGLE)) relocalize(Poses.TeleOpPoses.relocPoseFlower);
         if (player1.wasJustPressed(GamepadKeys.Button.CIRCLE)) relocalize(Poses.TeleOpPoses.relocPoseGardenCorner);
         if (player1.wasJustPressed(GamepadKeys.Button.SQUARE)) relocalize(Poses.TeleOpPoses.relocPoseParkCorner);
@@ -159,10 +159,10 @@ public class CompetitionTeleOp extends OpMode {
         double strafe = x * Math.abs(x);
         double rotate = r * Math.abs(r);
 
-        lMecDrive.drive(0.75*forward, 0.75*strafe, rotate);
+        lMecDrive.drive(forward, strafe, rotate);
     }
 
-    private void handleIntakeState() {
+    protected void handleIntakeState() {
         if (player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2) {
             intake.intake();
         } else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) {
@@ -176,7 +176,7 @@ public class CompetitionTeleOp extends OpMode {
         else intake.rampUp();
     }
 
-    private void handleShootingState() {
+    protected void handleShootingState() {
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) HOOD_OFFSET += 0.5;
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) HOOD_OFFSET -= 0.5;
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) TURRET_OFFSET -= 2.5;
@@ -190,7 +190,7 @@ public class CompetitionTeleOp extends OpMode {
         boolean feedPressed = player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2;
         if (!feedPressed) triggerReleased = true;
         if (triggerReleased && feedPressed) {
-            intake.transfer();
+            intake.slowTransfer();
         } else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) {
             intake.outtake();
         } else {
@@ -198,7 +198,7 @@ public class CompetitionTeleOp extends OpMode {
         }
     }
 
-    private void updateCameraTrim() {
+    protected void updateCameraTrim() {
         if (currentZone != lastTrimZone) {
             cameraTrim = 0.0;
             lastTrimZone = currentZone;
@@ -218,12 +218,12 @@ public class CompetitionTeleOp extends OpMode {
         cameraTrim = Range.clip(cameraTrim + CAMERA_TRIM_GAIN * bearing, -CAMERA_TRIM_MAX, CAMERA_TRIM_MAX);
     }
 
-    private void relocalize(Pose pose) {
+    protected void relocalize(Pose pose) {
         follower.setPose(pose);
         cameraTrim = 0.0;
     }
 
-    private void handleShooterMode() {
+    protected void handleShooterMode() {
         Shooter.Mode previousMode = shooter.getMode();
         if (player1.wasJustPressed(GamepadKeys.Button.OPTIONS)) shooterModeIndex++;
         shooter.setMode(Shooter.Mode.values()[Math.floorMod(shooterModeIndex, Shooter.Mode.values().length)]);
@@ -232,7 +232,7 @@ public class CompetitionTeleOp extends OpMode {
         }
     }
 
-    private void updateTelemetry() {
+    protected void updateTelemetry() {
         tele.addData("Odometry", Constants.localizationStatus(follower)).header("POSITIONS")
                 .addData("Current Pose", currentPose)
                 .addData("Target Pose", targetPose)

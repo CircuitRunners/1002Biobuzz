@@ -25,14 +25,9 @@ public class TurretTester extends OpMode {
 
     private GlobalTelemetry tele;
     private Shooter.Turret turret;
-    private Follower follower;
-    private LockingMecanumDrive lMec;
     private List<LynxModule> hubs;
     private GamepadEx player1;
     private double position = 0.5;
-    public static double angle = 0.0;
-    public static boolean angleToggle = false;
-    public static double offset = 0.0;
 
     @Override
     public void init() {
@@ -43,10 +38,7 @@ public class TurretTester extends OpMode {
         hubs = hardwareMap.getAll(LynxModule.class);
         for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
-        lMec = new LockingMecanumDrive(hardwareMap);
         turret = new Shooter.Turret(hardwareMap);
-        follower = Constants.create(hardwareMap);
-        follower.setPose(Poses.TeleOpPoses.relocPoseFlower);
 
         player1 = new GamepadEx(gamepad1);
 
@@ -59,10 +51,6 @@ public class TurretTester extends OpMode {
         for (LynxModule hub : hubs) hub.clearBulkCache();
 
         player1.readButtons();
-        follower.update();
-//        Pose currentPose = follower.pose();
-//        Poses.Zone currentZone = Poses.currentZone(currentPose);
-//        Pose targetPose = Poses.targetHivePose(currentZone);
 
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_UP)) position += 0.01;
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) position -= 0.01;
@@ -70,19 +58,11 @@ public class TurretTester extends OpMode {
         if (player1.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) position -= 0.1;
         position = Range.clip(position, Shooter.Turret.MIN_POSITION, Shooter.Turret.MAX_POSITION);
 
-//        if (player1.wasJustPressed(GamepadKeys.Button.RIGHT_BUMPER)) angleToggle = !angleToggle;
-//        if (!angleToggle)
-        turret.setPosition(position);
-
-        if (player1.wasJustPressed(GamepadKeys.Button.SQUARE)) follower.setPose(Poses.TeleOpPoses.relocPoseFlower);
-        double forward = player1.getLeftY();
-        double strafe = player1.getLeftX();
-        double rotate = player1.getRightX();
-        // lMec.driveFieldCentric(-forward, -strafe, rotate, currentPose.heading());
+        if (gamepad1.triangle) turret.setAngle(0);
+        else turret.setPosition(position);
 
         tele.addData("Current Position", position)
                 .addData("Calculated Angle", turret.getAngle())
-                // .addData("Current Follower Pose", currentPose)
                 .showLoopTime()
                 .update();
     }

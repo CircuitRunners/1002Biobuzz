@@ -31,7 +31,6 @@ import org.firstinspires.ftc.teamcode.pedro.OctoQuadFWv3;
  * This OpMode helps calibrate the heading scalar for the IMU on the
  * OctoQuad FTC Edition MK2
  */
-@Disabled
 @TeleOp
 public class HeadingScalarCalibrator extends LinearOpMode
 {

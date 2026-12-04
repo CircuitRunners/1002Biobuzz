@@ -70,6 +70,8 @@ public class Shooter {
     public Mode getMode() { return mode; }
     public boolean isReady() { return flywheel.isReady(); }
     public double getFlywheelVelo() { return flywheel.getVelocity(); }
+    public double getWheel1Velo() { return flywheel.getWheel1Velo(); }
+    public double getWheel2Velo() { return flywheel.getWheel2Velo(); }
     public double getFlywheelPower() { return flywheel.getPower(); }
     public double getTargetFlywheelVelo() { return flywheel.getTargetVelocity(); }
     public double getBatteryVoltage() { return flywheel.getVoltage(); }
@@ -93,9 +95,9 @@ public class Shooter {
 
         public static double MAX_VELOCITY = 1600.0;
         public static double BANG_BANG_THRESHOLD = 80;
-        public static double BANG_BANG_KF = 0.00058, BANG_BANG_KV = 0.003;
+        public static double BANG_BANG_KF = 0.000668, BANG_BANG_KV = 0.005;
 
-        private static double VELOCITY_TOLERANCE = 20.0;
+        private static double VELOCITY_TOLERANCE = 100.0;
         public static final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.002, 0.0, 0.0, 0.0006);
 
         public static double NOMINAL_VOLTAGE = 12.5;
@@ -151,10 +153,11 @@ public class Shooter {
                     double bbOutput;
                     double error = targetVelocity - currentVelocity;
 
-                    if (targetVelocity <= 0.0 || -error > BANG_BANG_THRESHOLD) bbOutput = 0.0;
+                    if (targetVelocity <= 0.0) bbOutput = 0.0;
+                    else if (-error > BANG_BANG_THRESHOLD) bbOutput = -0.1;
                     else if (error > BANG_BANG_THRESHOLD) bbOutput = 1.0;
                     else bbOutput = BANG_BANG_KV * error + BANG_BANG_KF * targetVelocity * voltageScale();
-                    bbOutput = Range.clip(bbOutput, 0.0, 1.0);
+                    bbOutput = Range.clip(bbOutput, -1.0, 1.0);
 
                     setPower(bbOutput);
                     break;
@@ -224,8 +227,8 @@ public class Shooter {
 
     public static class Turret {
         private final Servo turret1, turret2;
-        public static double MIN_POSITION = 0.0, MAX_POSITION = 0.94;
-        public static double MIN_ANGLE = -158.0, MAX_ANGLE = 131.0;
+        public static double MIN_POSITION = 0.0, MAX_POSITION = 1.0;
+        public static double MIN_ANGLE = -132.0, MAX_ANGLE = 132.0;
         private static final double HOME_ANGLE = 0.0;
 
         public Turret(HardwareMap hardwareMap) {

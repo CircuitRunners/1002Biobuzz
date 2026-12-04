@@ -70,8 +70,8 @@ public class Intake {
                 break;
 
             case TRANSFERING:
-                targetIntakePower = 1;
-                targetTransferPower = .5;
+                targetIntakePower = 1.0;
+                targetTransferPower = 1.0;
                 break;
 
             case SLOW_TRANSFERING:
