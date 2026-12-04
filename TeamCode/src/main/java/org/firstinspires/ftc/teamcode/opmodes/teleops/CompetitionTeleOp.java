@@ -140,7 +140,7 @@ public class CompetitionTeleOp extends OpMode {
         updateTelemetry();
     }
 
-    protected void handleDriving() {
+    private void handleDriving() {
         if (player1.wasJustPressed(GamepadKeys.Button.TRIANGLE)) relocalize(Poses.TeleOpPoses.relocPoseFlower);
         if (player1.wasJustPressed(GamepadKeys.Button.CIRCLE)) relocalize(Poses.TeleOpPoses.relocPoseGardenCorner);
         if (player1.wasJustPressed(GamepadKeys.Button.SQUARE)) relocalize(Poses.TeleOpPoses.relocPoseParkCorner);
@@ -194,7 +194,7 @@ public class CompetitionTeleOp extends OpMode {
         } else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) {
             intake.outtake();
         } else {
-            intake.stop();
+            intake.stopUnblocking();
         }
     }
 

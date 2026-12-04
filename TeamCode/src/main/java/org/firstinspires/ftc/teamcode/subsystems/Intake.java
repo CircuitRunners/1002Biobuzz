@@ -71,7 +71,7 @@ public class Intake {
 
             case TRANSFERING:
                 targetIntakePower = 1.0;
-                targetTransferPower = 1.0;
+                targetTransferPower = 0.5;
                 break;
 
             case SLOW_TRANSFERING:
@@ -94,8 +94,10 @@ public class Intake {
         state = IntakeState.IDLE;
         blockTransfer();
     }
-    public void stopWithoutBlocking() {
+
+    public void stopUnblocking() {
         state = IntakeState.IDLE;
+        unblockTransfer();
     }
     public void intake() {
         state = IntakeState.INTAKING;

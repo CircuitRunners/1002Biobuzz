@@ -59,7 +59,7 @@ public class VelocityControlMethod extends CompetitionTeleOp {
         intake.unblockTransfer();
         if (player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2 && shooter.isReady()) intake.transfer();
         else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) intake.outtake();
-        else intake.stopWithoutBlocking();
+        else intake.stopUnblocking();
     }
 
     @Override

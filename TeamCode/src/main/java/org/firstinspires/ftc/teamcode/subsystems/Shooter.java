@@ -97,7 +97,7 @@ public class Shooter {
         public static double BANG_BANG_THRESHOLD = 80;
         public static double BANG_BANG_KF = 0.000668, BANG_BANG_KV = 0.005;
 
-        private static double VELOCITY_TOLERANCE = 100.0;
+        private static double VELOCITY_TOLERANCE = 40.0;
         public static final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.002, 0.0, 0.0, 0.0006);
 
         public static double NOMINAL_VOLTAGE = 12.5;
