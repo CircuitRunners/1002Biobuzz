@@ -95,9 +95,9 @@ public class Shooter {
 
         public static double MAX_VELOCITY = 1600.0;
         public static double BANG_BANG_THRESHOLD = 80;
-        public static double BANG_BANG_KF = 0.000668, BANG_BANG_KV = 0.005;
+        public static double BANG_BANG_KS = 0.05, BANG_BANG_KF = 0.00055, BANG_BANG_KV = 0.005;
 
-        private static double VELOCITY_TOLERANCE = 40.0;
+        public static double VELOCITY_TOLERANCE = 40.0;
         public static final PIDFCoefficients pidfCoefficients = new PIDFCoefficients(0.002, 0.0, 0.0, 0.0006);
 
         public static double NOMINAL_VOLTAGE = 12.5;
@@ -156,7 +156,8 @@ public class Shooter {
                     if (targetVelocity <= 0.0) bbOutput = 0.0;
                     else if (-error > BANG_BANG_THRESHOLD) bbOutput = -0.1;
                     else if (error > BANG_BANG_THRESHOLD) bbOutput = 1.0;
-                    else bbOutput = BANG_BANG_KV * error + BANG_BANG_KF * targetVelocity * voltageScale();
+                    else bbOutput = BANG_BANG_KV * error
+                            + (BANG_BANG_KS + BANG_BANG_KF * targetVelocity) * voltageScale();
                     bbOutput = Range.clip(bbOutput, -1.0, 1.0);
 
                     setPower(bbOutput);
@@ -186,8 +187,7 @@ public class Shooter {
             return (shooter1.getPower() + shooter2.getPower()) / 2;
         }
         public boolean isReady() {
-            return targetVelocity > 0.0 && Math.abs(wheel1Velocity - targetVelocity) < VELOCITY_TOLERANCE
-                    && Math.abs(wheel2Velocity - targetVelocity) < VELOCITY_TOLERANCE;
+            return targetVelocity > 0.0 && Math.abs(targetVelocity - getVelocity()) < VELOCITY_TOLERANCE ;
         }
         public void stop() {
             targetVelocity = 0.0;
@@ -198,8 +198,8 @@ public class Shooter {
     public static class Hood {
         private final Servo hoodServo;
 
-        public static final double MIN_POSITION = 0.16, MAX_POSITION = 0.92;
-        public static final double MIN_ANGLE = 6, MAX_ANGLE = 30;
+        public static final double MIN_POSITION = 0.157, MAX_POSITION = 1.0;
+        public static final double MIN_ANGLE = 8.5, MAX_ANGLE = 33;
         private static final double HOME_ANGLE = 25.0;
 
         public Hood(HardwareMap hardwareMap) {

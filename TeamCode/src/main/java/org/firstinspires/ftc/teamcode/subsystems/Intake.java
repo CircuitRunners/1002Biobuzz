@@ -1,13 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class Intake {
     private final DcMotorEx intake;
@@ -18,9 +16,9 @@ public class Intake {
     public static double BLOCK_POSITION = 0.58;
     private final Servo ramp;
     public static double RAMP_DOWN = 0.53;
-    public static double RAMP_UP = 0.80;
+    public static double RAMP_UP = 1.0;
     private final DigitalChannel[] sensors = new DigitalChannel[5];
-    public enum IntakeState {IDLE, INTAKING, OUTTAKING, TRANSFERING, SLOW_TRANSFERING}
+    public enum IntakeState {IDLE, INTAKING, INTAKING_NO_BLOCKING, OUTTAKING, TRANSFERING, SLOW_TRANSFERING}
     private IntakeState state;
     private double currentIntakePower;
     private double targetIntakePower;
@@ -64,6 +62,11 @@ public class Intake {
                 targetTransferPower = transferHasBall() ? 0.0 : 1.0;
                 break;
 
+            case INTAKING_NO_BLOCKING:
+                targetIntakePower = 1.0;
+                targetTransferPower = 0.0;
+                break;
+
             case OUTTAKING:
                 targetIntakePower = -1.0;
                 targetTransferPower = -1.0;
@@ -71,12 +74,12 @@ public class Intake {
 
             case TRANSFERING:
                 targetIntakePower = 1.0;
-                targetTransferPower = 0.5;
+                targetTransferPower = 1.0;
                 break;
 
             case SLOW_TRANSFERING:
-                targetIntakePower = 0.6;
-                targetTransferPower = 0.6;
+                targetIntakePower = 0.5;
+                targetTransferPower = 0.5;
                 break;
         }
 
@@ -103,8 +106,8 @@ public class Intake {
         state = IntakeState.INTAKING;
         blockTransfer();
     }
-    public void intakeWithoutBlocking() {
-        state = IntakeState.INTAKING;
+    public void intakeUnblocking() {
+        state = IntakeState.INTAKING_NO_BLOCKING;
         unblockTransfer();
     }
     public void outtake() {

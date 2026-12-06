@@ -20,8 +20,8 @@ public class VelocityControlMethod extends CompetitionTeleOp {
                         kD = Shooter.Flywheel.pidfCoefficients.d, kF = Shooter.Flywheel.pidfCoefficients.f;
 
     // Bang-bang tunables
-    public static double BANG_BANG_THRESHOLD = Shooter.Flywheel.BANG_BANG_THRESHOLD;
-    public static double bbKF = Shooter.Flywheel.BANG_BANG_KF, bbKV = Shooter.Flywheel.BANG_BANG_KV;
+    public static double BANG_BANG_THRESHOLD = Shooter.Flywheel.BANG_BANG_THRESHOLD, VELOCITY_TOLERANCE = Shooter.Flywheel.VELOCITY_TOLERANCE;
+    public static double bbKS = Shooter.Flywheel.BANG_BANG_KS, bbKF = Shooter.Flywheel.BANG_BANG_KF, bbKV = Shooter.Flywheel.BANG_BANG_KV;
 
     @Override
     public void init() {
@@ -51,13 +51,18 @@ public class VelocityControlMethod extends CompetitionTeleOp {
     protected void handleShootingState() {
         shooter.setPIDFCoefficients(new PIDFCoefficients(kP, kI, kD, kF));
         Shooter.Flywheel.BANG_BANG_THRESHOLD = BANG_BANG_THRESHOLD;
+        Shooter.Flywheel.VELOCITY_TOLERANCE = VELOCITY_TOLERANCE;
+        Shooter.Flywheel.BANG_BANG_KS = bbKS;
         Shooter.Flywheel.BANG_BANG_KF = bbKF;
         Shooter.Flywheel.BANG_BANG_KV = bbKV;
 
         shooter.setManualTargets(targetVelocity, hoodAngle);
 
         intake.unblockTransfer();
-        if (player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2 && shooter.isReady()) intake.transfer();
+        if (player1.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.2) {
+            if (shooter.isReady()) intake.transfer();
+            else intake.intakeUnblocking();
+        }
         else if (player1.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.2) intake.outtake();
         else intake.stopUnblocking();
     }
