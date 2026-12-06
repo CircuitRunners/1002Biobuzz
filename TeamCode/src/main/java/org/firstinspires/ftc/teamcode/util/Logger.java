@@ -97,7 +97,8 @@ public class Logger {
                 out.newLine();
             }
 
-            StringBuilder line = new StringBuilder(String.format(Locale.US, "%.4f", timer.seconds()));
+            StringBuilder line = new StringBuilder(256);
+            appendFixed4(line, timer.seconds());
             for (String c : columns) {
                 String v = row.get(c);
                 line.append(',').append(v == null ? "" : v);
@@ -144,11 +145,34 @@ public class Logger {
         out = null;
     }
 
+    private static final StringBuilder numberBuilder = new StringBuilder(24);
+
     private static String format(Object value) {
         if (value instanceof Double || value instanceof Float) {
-            return String.format(Locale.US, "%.4f", ((Number) value).doubleValue());
+            numberBuilder.setLength(0);
+            appendFixed4(numberBuilder, ((Number) value).doubleValue());
+            return numberBuilder.toString();
         }
         return escape(String.valueOf(value));
+    }
+
+    /**
+     * Appends value with exactly 4 decimals, same output as String.format(Locale.US, "%.4f", value)
+     * but without String.format's parsing and allocation overhead, which is slow on Android.
+     */
+    private static void appendFixed4(StringBuilder sb, double value) {
+        if (Double.isNaN(value)) { sb.append("NaN"); return; }
+        if (Double.isInfinite(value)) { sb.append(value > 0 ? "Infinity" : "-Infinity"); return; }
+        if (Math.abs(value) >= 1e14) { sb.append(value); return; } // too big to scale into a long safely
+
+        long scaled = Math.round(Math.abs(value) * 10000.0);
+        if (value < 0 && scaled != 0) sb.append('-');
+        sb.append(scaled / 10000).append('.');
+        long frac = scaled % 10000;
+        if (frac < 1000) sb.append('0');
+        if (frac < 100) sb.append('0');
+        if (frac < 10) sb.append('0');
+        sb.append(frac);
     }
 
     private static String escape(String value) {
